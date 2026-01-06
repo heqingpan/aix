@@ -68,13 +68,13 @@
   - 在 src/main.rs 中声明 mod executor
   - _需求: 1, 7_
 
-- [ ] 11. 实现命令执行功能
-  - 在 src/executor.rs 中实现 execute_command() 函数
-  - 实现调用 AgentType::build_command() 构建命令的逻辑
-  - 实现添加 model 参数到命令的逻辑
-  - 实现添加 final_args 到命令的逻辑
-  - 实现使用 std::process::Command 执行命令的逻辑
-  - _需求: 1, 8_
+- [X] 11. 实现命令执行功能
+   - 在 src/executor.rs 中实现 execute_command() 函数
+   - 实现调用 AgentType::build_command() 构建命令的逻辑
+   - 实现添加 model 参数到命令的逻辑
+   - 实现添加 final_args 到命令的逻辑
+   - 实现使用 std::process::Command 执行命令的逻辑
+   - _需求: 1, 8_
 
 - [ ] 12. 实现命令信息打印功能
   - 在 src/executor.rs 中实现 print_command_info() 函数
