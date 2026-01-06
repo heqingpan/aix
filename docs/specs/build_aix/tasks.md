@@ -26,7 +26,7 @@
    - 在 src/main.rs 中声明 mod cli
    - _需求: 1, 2, 5, 7, 8_
 
-- [ ] 5. 创建模板模块基础结构
+- [X] 5. 创建模板模块基础结构
   - 在 src/template.rs 中定义 TemplateLoadResult 结构体
   - 在 src/template.rs 中定义 ParsedTemplate 结构体
   - 在 src/main.rs 中声明 mod template
