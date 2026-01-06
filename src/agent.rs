@@ -92,3 +92,76 @@ impl AgentType {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_command_dir_opencode() {
+        assert_eq!(AgentType::OpenCode.command_dir(), "command");
+    }
+
+    #[test]
+    fn test_command_dir_cursor() {
+        assert_eq!(AgentType::Cursor.command_dir(), "commands");
+    }
+
+    #[test]
+    fn test_command_dir_claude() {
+        assert_eq!(AgentType::Claude.command_dir(), "commands");
+    }
+
+    #[test]
+    fn test_command_dir_kiro() {
+        assert_eq!(AgentType::Kiro.command_dir(), "commands");
+    }
+
+    #[test]
+    fn test_command_dir_iflow() {
+        assert_eq!(AgentType::Iflow.command_dir(), "commands");
+    }
+
+    #[test]
+    fn test_local_config_dir() {
+        assert_eq!(AgentType::OpenCode.local_config_dir(), ".opencode");
+        assert_eq!(AgentType::Cursor.local_config_dir(), ".cursor");
+        assert_eq!(AgentType::Claude.local_config_dir(), ".claude");
+        assert_eq!(AgentType::Kiro.local_config_dir(), ".kiro");
+        assert_eq!(AgentType::Iflow.local_config_dir(), ".iflow");
+    }
+
+    #[test]
+    fn test_home_config_dir() {
+        assert_eq!(AgentType::OpenCode.home_config_dir(), "~/.config/opencode");
+        assert_eq!(AgentType::Cursor.home_config_dir(), "~/.cursor");
+        assert_eq!(AgentType::Claude.home_config_dir(), "~/.claude");
+        assert_eq!(AgentType::Kiro.home_config_dir(), "~/.kiro");
+        assert_eq!(AgentType::Iflow.home_config_dir(), "~/.iflow");
+    }
+
+    #[test]
+    fn test_display_opencode() {
+        assert_eq!(AgentType::OpenCode.to_string(), "opencode");
+    }
+
+    #[test]
+    fn test_display_cursor() {
+        assert_eq!(AgentType::Cursor.to_string(), "cursor");
+    }
+
+    #[test]
+    fn test_display_claude() {
+        assert_eq!(AgentType::Claude.to_string(), "claude");
+    }
+
+    #[test]
+    fn test_display_kiro() {
+        assert_eq!(AgentType::Kiro.to_string(), "kiro");
+    }
+
+    #[test]
+    fn test_display_iflow() {
+        assert_eq!(AgentType::Iflow.to_string(), "iflow");
+    }
+}

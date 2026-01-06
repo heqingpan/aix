@@ -129,3 +129,47 @@ pub fn parse_command(source_args: &str) -> ParsedCommand {
         ParsedCommand::Direct(source_args.to_string())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_parse_direct_args() {
+        let result = parse_command("直接参数内容");
+        assert!(matches!(result, ParsedCommand::Direct(_)));
+        if let ParsedCommand::Direct(args) = result {
+            assert_eq!(args, "直接参数内容");
+        }
+    }
+
+    #[test]
+    fn test_parse_template_with_args() {
+        let result = parse_command("/check-code 文件路径");
+        assert!(matches!(result, ParsedCommand::Template { .. }));
+        if let ParsedCommand::Template { command_name, args } = result {
+            assert_eq!(command_name, "check-code");
+            assert_eq!(args, "文件路径");
+        }
+    }
+
+    #[test]
+    fn test_parse_template_without_args() {
+        let result = parse_command("/check-code");
+        assert!(matches!(result, ParsedCommand::Template { .. }));
+        if let ParsedCommand::Template { command_name, args } = result {
+            assert_eq!(command_name, "check-code");
+            assert_eq!(args, "");
+        }
+    }
+
+    #[test]
+    fn test_parse_template_with_path() {
+        let result = parse_command("/common/refactor 函数名");
+        assert!(matches!(result, ParsedCommand::Template { .. }));
+        if let ParsedCommand::Template { command_name, args } = result {
+            assert_eq!(command_name, "common/refactor");
+            assert_eq!(args, "函数名");
+        }
+    }
+}

@@ -114,3 +114,347 @@ fn try_load_file(path: &Path) -> Option<(String, String)> {
     let content = std::fs::read_to_string(&expanded_path).ok()?;
     Some((content, path_str.to_string()))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+    use tempfile::TempDir;
+
+    #[test]
+    fn test_load_template_from_local_dir() {
+        let _temp_dir = TempDir::new().unwrap();
+        let temp_dir = _temp_dir.path();
+        let config_dir = temp_dir.join(".opencode").join("command");
+        fs::create_dir_all(&config_dir).unwrap();
+        
+        let template_path = config_dir.join("test-command.md");
+        fs::write(&template_path, "template content").unwrap();
+        
+        let original_dir = std::env::current_dir().unwrap();
+        std::env::set_current_dir(temp_dir).unwrap();
+        
+        let result = load_template(AgentType::OpenCode, "test-command", None);
+        
+        std::env::set_current_dir(original_dir).unwrap();
+        
+        assert!(result.is_some());
+        
+        let loaded = result.unwrap();
+        assert_eq!(loaded.content, "template content");
+    }
+
+    #[test]
+    fn test_load_template_not_found() {
+        let _temp_dir = TempDir::new().unwrap();
+        let temp_dir = _temp_dir.path();
+        let original_dir = std::env::current_dir().unwrap();
+        std::env::set_current_dir(temp_dir).unwrap();
+        
+        let result = load_template(AgentType::OpenCode, "nonexistent", None);
+        
+        std::env::set_current_dir(original_dir).unwrap();
+        
+        assert!(result.is_none());
+    }
+
+    #[test]
+    fn test_load_template_with_path() {
+        let _temp_dir = TempDir::new().unwrap();
+        let temp_dir = _temp_dir.path();
+        let config_dir = temp_dir.join(".cursor").join("commands").join("common");
+        fs::create_dir_all(&config_dir).unwrap();
+        
+        let template_path = config_dir.join("check.md");
+        fs::write(&template_path, "check template").unwrap();
+        
+        let original_dir = std::env::current_dir().unwrap();
+        std::env::set_current_dir(temp_dir).unwrap();
+        
+        let result = load_template(AgentType::Cursor, "common/check", None);
+        
+        std::env::set_current_dir(original_dir).unwrap();
+        
+        assert!(result.is_some());
+        
+        let loaded = result.unwrap();
+        assert_eq!(loaded.content, "check template");
+        assert!(loaded.path.contains("common/check.md"));
+    }
+
+    #[test]
+    fn test_load_template_opencode_uses_command_dir() {
+        let _temp_dir = TempDir::new().unwrap();
+        let temp_dir = _temp_dir.path();
+        let config_dir = temp_dir.join(".opencode").join("command");
+        fs::create_dir_all(&config_dir).unwrap();
+        
+        let template_path = config_dir.join("test.md");
+        fs::write(&template_path, "opencode template").unwrap();
+        
+        let original_dir = std::env::current_dir().unwrap();
+        std::env::set_current_dir(temp_dir).unwrap();
+        
+        let result = load_template(AgentType::OpenCode, "test", None);
+        
+        std::env::set_current_dir(original_dir).unwrap();
+        
+        assert!(result.is_some());
+        
+        let loaded = result.unwrap();
+        assert_eq!(loaded.content, "opencode template");
+        assert!(loaded.path.contains("command"));
+    }
+
+    #[test]
+    fn test_load_template_cursor_uses_commands_dir() {
+        let _temp_dir = TempDir::new().unwrap();
+        let temp_dir = _temp_dir.path();
+        let config_dir = temp_dir.join(".cursor").join("commands");
+        fs::create_dir_all(&config_dir).unwrap();
+        
+        let template_path = config_dir.join("test.md");
+        fs::write(&template_path, "cursor template").unwrap();
+        
+        let original_dir = std::env::current_dir().unwrap();
+        std::env::set_current_dir(temp_dir).unwrap();
+        
+        let result = load_template(AgentType::Cursor, "test", None);
+        
+        std::env::set_current_dir(original_dir).unwrap();
+        
+        assert!(result.is_some());
+        
+        let loaded = result.unwrap();
+        assert_eq!(loaded.content, "cursor template");
+        assert!(loaded.path.contains("commands"));
+    }
+
+    #[test]
+    fn test_parse_template_with_metadata() {
+        let template = r#"---
+description: Test template
+---
+template content"#;
+        
+        let result = parse_template(template).unwrap();
+        assert!(result.metadata.is_some());
+        assert_eq!(result.content, "template content");
+    }
+
+    #[test]
+    fn test_parse_template_without_metadata() {
+        let template = "simple template content";
+        
+        let result = parse_template(template).unwrap();
+        assert!(result.metadata.is_none());
+        assert_eq!(result.content, "simple template content");
+    }
+
+    #[test]
+    fn test_parse_template_missing_second_delimiter() {
+        let template = "---\ndescription: Test\ntemplate content";
+        
+        let result = parse_template(template).unwrap();
+        assert!(result.metadata.is_none());
+    }
+
+    #[test]
+    fn test_parse_template_with_complex_metadata() {
+        let template = r#"---
+name: test
+description: A test template
+version: 1.0
+---
+actual template content"#;
+        
+        let result = parse_template(template).unwrap();
+        assert!(result.metadata.is_some());
+        assert_eq!(result.content, "actual template content");
+    }
+
+    #[test]
+    fn test_parse_template_whitespace_handling() {
+        let template = r#"---
+key: value
+---
+
+content with spaces"#;
+        
+        let result = parse_template(template).unwrap();
+        assert_eq!(result.content, "content with spaces");
+    }
+
+    #[test]
+    fn test_build_final_args_with_placeholder() {
+        let template = "Check the code for $ARGUMENTS";
+        let args = "bugs and issues";
+        let result = build_final_args(template, args);
+        assert_eq!(result, "Check the code for bugs and issues");
+    }
+
+    #[test]
+    fn test_build_final_args_without_placeholder() {
+        let template = "Simple template content";
+        let args = "test args";
+        let result = build_final_args(template, args);
+        assert_eq!(result, "Simple template content");
+    }
+
+    #[test]
+    fn test_build_final_args_empty_args() {
+        let template = "Process $ARGUMENTS";
+        let args = "";
+        let result = build_final_args(template, args);
+        assert_eq!(result, "Process ");
+    }
+
+    #[test]
+    fn test_build_final_args_multiple_placeholders() {
+        let template = "First $ARGUMENTS and second $ARGUMENTS";
+        let args = "test";
+        let result = build_final_args(template, args);
+        assert_eq!(result, "First test and second test");
+    }
+
+    #[test]
+    fn test_build_final_args_complex_template() {
+        let template = r#"---
+Check the following code for:
+- $ARGUMENTS
+- Performance issues
+- Security vulnerabilities"#;
+        let args = "memory leaks";
+        let result = build_final_args(template, args);
+        assert!(result.contains("memory leaks"));
+        assert!(result.contains("- memory leaks"));
+    }
+
+    #[test]
+    fn test_build_final_args_whitespace_preserved() {
+        let template = "  Check  $ARGUMENTS  here  ";
+        let args = "test";
+        let result = build_final_args(template, args);
+        assert_eq!(result, "  Check  test  here  ");
+    }
+
+    #[test]
+    fn test_load_template_from_cmd_source_opencode_to_kiro() {
+        let _temp_dir = TempDir::new().unwrap();
+        let temp_dir = _temp_dir.path();
+        let config_dir = temp_dir.join(".opencode").join("command");
+        fs::create_dir_all(&config_dir).unwrap();
+        
+        let template_path = config_dir.join("test.md");
+        fs::write(&template_path, "opencode template").unwrap();
+        
+        let original_dir = std::env::current_dir().unwrap();
+        std::env::set_current_dir(temp_dir).unwrap();
+        
+        let result = load_template(AgentType::Kiro, "test", Some(AgentType::OpenCode));
+        
+        std::env::set_current_dir(original_dir).unwrap();
+        
+        assert!(result.is_some());
+        
+        let loaded = result.unwrap();
+        assert_eq!(loaded.content, "opencode template");
+        assert!(loaded.path.contains(".opencode"));
+    }
+
+    #[test]
+    fn test_load_template_from_cmd_source_cursor_to_iflow() {
+        let _temp_dir = TempDir::new().unwrap();
+        let temp_dir = _temp_dir.path();
+        let config_dir = temp_dir.join(".cursor").join("commands");
+        fs::create_dir_all(&config_dir).unwrap();
+        
+        let template_path = config_dir.join("test.md");
+        fs::write(&template_path, "cursor template").unwrap();
+        
+        let original_dir = std::env::current_dir().unwrap();
+        std::env::set_current_dir(temp_dir).unwrap();
+        
+        let result = load_template(AgentType::Iflow, "test", Some(AgentType::Cursor));
+        
+        std::env::set_current_dir(original_dir).unwrap();
+        
+        assert!(result.is_some());
+        
+        let loaded = result.unwrap();
+        assert_eq!(loaded.content, "cursor template");
+        assert!(loaded.path.contains(".cursor"));
+    }
+
+    #[test]
+    fn test_load_template_cmd_source_opencode_uses_command_dir() {
+        let _temp_dir = TempDir::new().unwrap();
+        let temp_dir = _temp_dir.path();
+        let config_dir = temp_dir.join(".opencode").join("command");
+        fs::create_dir_all(&config_dir).unwrap();
+        
+        let template_path = config_dir.join("test.md");
+        fs::write(&template_path, "opencode template").unwrap();
+        
+        let original_dir = std::env::current_dir().unwrap();
+        std::env::set_current_dir(temp_dir).unwrap();
+        
+        let result = load_template(AgentType::Claude, "test", Some(AgentType::OpenCode));
+        
+        std::env::set_current_dir(original_dir).unwrap();
+        
+        assert!(result.is_some());
+        
+        let loaded = result.unwrap();
+        assert_eq!(loaded.content, "opencode template");
+        assert!(loaded.path.contains("command"));
+    }
+
+    #[test]
+    fn test_load_template_cmd_source_non_opencode_uses_commands_dir() {
+        let _temp_dir = TempDir::new().unwrap();
+        let temp_dir = _temp_dir.path();
+        let config_dir = temp_dir.join(".kiro").join("commands");
+        fs::create_dir_all(&config_dir).unwrap();
+        
+        let template_path = config_dir.join("test.md");
+        fs::write(&template_path, "kiro template").unwrap();
+        
+        let original_dir = std::env::current_dir().unwrap();
+        std::env::set_current_dir(temp_dir).unwrap();
+        
+        let result = load_template(AgentType::Claude, "test", Some(AgentType::Kiro));
+        
+        std::env::set_current_dir(original_dir).unwrap();
+        
+        assert!(result.is_some());
+        
+        let loaded = result.unwrap();
+        assert_eq!(loaded.content, "kiro template");
+        assert!(loaded.path.contains("commands"));
+    }
+
+    #[test]
+    fn test_load_template_cmd_source_with_path() {
+        let _temp_dir = TempDir::new().unwrap();
+        let temp_dir = _temp_dir.path();
+        let config_dir = temp_dir.join(".cursor").join("commands").join("common");
+        fs::create_dir_all(&config_dir).unwrap();
+        
+        let template_path = config_dir.join("check.md");
+        fs::write(&template_path, "cursor template").unwrap();
+        
+        let original_dir = std::env::current_dir().unwrap();
+        std::env::set_current_dir(temp_dir).unwrap();
+        
+        let result = load_template(AgentType::Claude, "common/check", Some(AgentType::Cursor));
+        
+        std::env::set_current_dir(original_dir).unwrap();
+        
+        assert!(result.is_some());
+        
+        let loaded = result.unwrap();
+        assert_eq!(loaded.content, "cursor template");
+        assert!(loaded.path.contains("common/check.md"));
+    }
+}
