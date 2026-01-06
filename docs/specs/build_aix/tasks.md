@@ -13,11 +13,11 @@
   - 在 src/main.rs 中声明 mod agent
   - _需求: 1, 2, 5, 8_
 
-- [ ] 3. 实现命令构建功能
-  - 在 src/agent.rs 中为 AgentType 实现 build_command() 方法
-  - 实现不同 agent 类型的命令构建逻辑（opencode run、cursor-agent -f -p、claude --dangerously-skip-permissions -p、kiro-cli chat -a --no-interactive、iflow -y -p）
-  - 支持可选的 model 参数
-  - _需求: 1, 8_
+- [X] 3. 实现命令构建功能
+   - 在 src/agent.rs 中为 AgentType 实现 build_command() 方法
+   - 实现不同 agent 类型的命令构建逻辑（opencode run、cursor-agent -f -p、claude --dangerously-skip-permissions -p、kiro-cli chat -a --no-interactive、iflow -y -p）
+   - 支持可选的 model 参数
+   - _需求: 1, 8_
 
 - [ ] 4. 创建 CLI 模块
   - 在 src/cli.rs 中定义 ParsedCommand 枚举（Template 和 Direct 变体）

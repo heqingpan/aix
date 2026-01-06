@@ -51,4 +51,44 @@ impl AgentType {
             AgentType::Iflow => "~/.iflow",
         }
     }
+
+    pub fn build_command(&self, model: Option<&str>, args: &str) -> String {
+        match self {
+            AgentType::OpenCode => {
+                if let Some(model) = model {
+                    format!("opencode run --model {} \"{}\"", model, args)
+                } else {
+                    format!("opencode run \"{}\"", args)
+                }
+            }
+            AgentType::Cursor => {
+                if let Some(model) = model {
+                    format!("cursor-agent --model {} -f -p \"{}\"", model, args)
+                } else {
+                    format!("cursor-agent -f -p \"{}\"", args)
+                }
+            }
+            AgentType::Claude => {
+                if let Some(model) = model {
+                    format!("claude --model {} --dangerously-skip-permissions -p \"{}\"", model, args)
+                } else {
+                    format!("claude --dangerously-skip-permissions -p \"{}\"", args)
+                }
+            }
+            AgentType::Kiro => {
+                if let Some(model) = model {
+                    format!("kiro-cli chat -a --no-interactive --model {} \"{}\"", model, args)
+                } else {
+                    format!("kiro-cli chat -a --no-interactive \"{}\"", args)
+                }
+            }
+            AgentType::Iflow => {
+                if let Some(model) = model {
+                    format!("iflow -y -p --model {} \"{}\"", model, args)
+                } else {
+                    format!("iflow -y -p \"{}\"", args)
+                }
+            }
+        }
+    }
 }
