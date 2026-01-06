@@ -1,12 +1,9 @@
-use clap::{Parser, Subcommand};
 use crate::agent::AgentType;
+use clap::{Parser, Subcommand};
 
 #[derive(Debug, Clone)]
 pub(crate) enum ParsedCommand {
-    Template {
-        command_name: String,
-        args: String,
-    },
+    Template { command_name: String, args: String },
     Direct(String),
 }
 
@@ -136,11 +133,10 @@ pub fn parse_command(source_args: &str) -> ParsedCommand {
     if let Some(args_without_leading_slash) = source_args.strip_prefix('/') {
         if let Some(space_idx) = args_without_leading_slash.find(' ') {
             let command_name = args_without_leading_slash[..space_idx].to_string();
-            let args = args_without_leading_slash[space_idx + 1..].trim().to_string();
-            ParsedCommand::Template {
-                command_name,
-                args,
-            }
+            let args = args_without_leading_slash[space_idx + 1..]
+                .trim()
+                .to_string();
+            ParsedCommand::Template { command_name, args }
         } else {
             ParsedCommand::Template {
                 command_name: args_without_leading_slash.to_string(),

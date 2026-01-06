@@ -52,6 +52,46 @@ impl AgentType {
         }
     }
 
+    pub fn build_command_prefix(&self, model: Option<&str>) -> String {
+        match self {
+            AgentType::OpenCode => {
+                if let Some(model) = model {
+                    format!("opencode run --model {}", model)
+                } else {
+                    "opencode run".to_string()
+                }
+            }
+            AgentType::Cursor => {
+                if let Some(model) = model {
+                    format!("cursor-agent --model {} -f -p", model)
+                } else {
+                    "cursor-agent -f -p".to_string()
+                }
+            }
+            AgentType::Claude => {
+                if let Some(model) = model {
+                    format!("claude --model {} --dangerously-skip-permissions -p", model)
+                } else {
+                    "claude --dangerously-skip-permissions -p".to_string()
+                }
+            }
+            AgentType::Kiro => {
+                if let Some(model) = model {
+                    format!("kiro-cli chat -a --no-interactive --model {}", model)
+                } else {
+                    "kiro-cli chat -a --no-interactive".to_string()
+                }
+            }
+            AgentType::Iflow => {
+                if let Some(model) = model {
+                    format!("iflow -y -p --model {}", model)
+                } else {
+                    "iflow -y -p".to_string()
+                }
+            }
+        }
+    }
+
     pub fn build_command(&self, model: Option<&str>, args: &str) -> String {
         match self {
             AgentType::OpenCode => {
@@ -70,14 +110,20 @@ impl AgentType {
             }
             AgentType::Claude => {
                 if let Some(model) = model {
-                    format!("claude --model {} --dangerously-skip-permissions -p \"{}\"", model, args)
+                    format!(
+                        "claude --model {} --dangerously-skip-permissions -p \"{}\"",
+                        model, args
+                    )
                 } else {
                     format!("claude --dangerously-skip-permissions -p \"{}\"", args)
                 }
             }
             AgentType::Kiro => {
                 if let Some(model) = model {
-                    format!("kiro-cli chat -a --no-interactive --model {} \"{}\"", model, args)
+                    format!(
+                        "kiro-cli chat -a --no-interactive --model {} \"{}\"",
+                        model, args
+                    )
                 } else {
                     format!("kiro-cli chat -a --no-interactive \"{}\"", args)
                 }

@@ -1,5 +1,5 @@
-use std::path::{Path, PathBuf};
 use crate::agent::AgentType;
+use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone)]
 pub struct TemplateLoadResult {
@@ -19,29 +19,23 @@ pub fn load_template(
     cmd_source: Option<AgentType>,
 ) -> Option<TemplateLoadResult> {
     let source_type = cmd_source.unwrap_or(agent_type);
-    
+
     let local_path = build_local_path(&source_type, command_name);
     if let Some((content, path)) = try_load_file(&local_path) {
-        return Some(TemplateLoadResult {
-            content,
-            path,
-        });
+        return Some(TemplateLoadResult { content, path });
     }
-    
+
     let home_path = build_home_path(&source_type, command_name);
     if let Some((content, path)) = try_load_file(&home_path) {
-        return Some(TemplateLoadResult {
-            content,
-            path,
-        });
+        return Some(TemplateLoadResult { content, path });
     }
-    
+
     None
 }
 
 fn build_local_path(agent_type: &AgentType, command_name: &str) -> PathBuf {
     let filename = format!("{}.md", command_name);
-    
+
     PathBuf::from(agent_type.local_config_dir())
         .join(agent_type.command_dir())
         .join(filename)
@@ -49,13 +43,13 @@ fn build_local_path(agent_type: &AgentType, command_name: &str) -> PathBuf {
 
 fn build_home_path(agent_type: &AgentType, command_name: &str) -> PathBuf {
     let filename = format!("{}.md", command_name);
-    
+
     let base = if agent_type == &AgentType::OpenCode {
         "~/.config/opencode"
     } else {
         agent_type.home_config_dir()
     };
-    
+
     PathBuf::from(base)
         .join(agent_type.command_dir())
         .join(filename)
@@ -68,16 +62,16 @@ pub fn parse_template(template_content: &str) -> anyhow::Result<ParsedTemplate> 
             content: template_content.trim().to_string(),
         });
     }
-    
+
     let after_first_delimiter = &template_content[3..];
-    
+
     match after_first_delimiter.find("---") {
         Some(end_index) => {
             let metadata_str = &after_first_delimiter[..end_index];
             let content_str = &after_first_delimiter[end_index + 3..];
-            
+
             let metadata = serde_yaml::from_str(metadata_str).ok();
-            
+
             Ok(ParsedTemplate {
                 metadata,
                 content: content_str.trim().to_string(),
@@ -110,7 +104,7 @@ fn try_load_file(path: &Path) -> Option<(String, String)> {
     } else {
         path_str.to_string()
     };
-    
+
     let content = std::fs::read_to_string(&expanded_path).ok()?;
     Some((content, path_str.to_string()))
 }
@@ -127,19 +121,19 @@ mod tests {
         let temp_dir = _temp_dir.path();
         let config_dir = temp_dir.join(".opencode").join("command");
         fs::create_dir_all(&config_dir).unwrap();
-        
+
         let template_path = config_dir.join("test-command.md");
         fs::write(&template_path, "template content").unwrap();
-        
+
         let original_dir = std::env::current_dir().unwrap();
         std::env::set_current_dir(temp_dir).unwrap();
-        
+
         let result = load_template(AgentType::OpenCode, "test-command", None);
-        
+
         std::env::set_current_dir(original_dir).unwrap();
-        
+
         assert!(result.is_some());
-        
+
         let loaded = result.unwrap();
         assert_eq!(loaded.content, "template content");
     }
@@ -150,11 +144,11 @@ mod tests {
         let temp_dir = _temp_dir.path();
         let original_dir = std::env::current_dir().unwrap();
         std::env::set_current_dir(temp_dir).unwrap();
-        
+
         let result = load_template(AgentType::OpenCode, "nonexistent", None);
-        
+
         std::env::set_current_dir(original_dir).unwrap();
-        
+
         assert!(result.is_none());
     }
 
@@ -164,19 +158,19 @@ mod tests {
         let temp_dir = _temp_dir.path();
         let config_dir = temp_dir.join(".cursor").join("commands").join("common");
         fs::create_dir_all(&config_dir).unwrap();
-        
+
         let template_path = config_dir.join("check.md");
         fs::write(&template_path, "check template").unwrap();
-        
+
         let original_dir = std::env::current_dir().unwrap();
         std::env::set_current_dir(temp_dir).unwrap();
-        
+
         let result = load_template(AgentType::Cursor, "common/check", None);
-        
+
         std::env::set_current_dir(original_dir).unwrap();
-        
+
         assert!(result.is_some());
-        
+
         let loaded = result.unwrap();
         assert_eq!(loaded.content, "check template");
         assert!(loaded.path.contains("common/check.md"));
@@ -188,19 +182,19 @@ mod tests {
         let temp_dir = _temp_dir.path();
         let config_dir = temp_dir.join(".opencode").join("command");
         fs::create_dir_all(&config_dir).unwrap();
-        
+
         let template_path = config_dir.join("test.md");
         fs::write(&template_path, "opencode template").unwrap();
-        
+
         let original_dir = std::env::current_dir().unwrap();
         std::env::set_current_dir(temp_dir).unwrap();
-        
+
         let result = load_template(AgentType::OpenCode, "test", None);
-        
+
         std::env::set_current_dir(original_dir).unwrap();
-        
+
         assert!(result.is_some());
-        
+
         let loaded = result.unwrap();
         assert_eq!(loaded.content, "opencode template");
         assert!(loaded.path.contains("command"));
@@ -212,19 +206,19 @@ mod tests {
         let temp_dir = _temp_dir.path();
         let config_dir = temp_dir.join(".cursor").join("commands");
         fs::create_dir_all(&config_dir).unwrap();
-        
+
         let template_path = config_dir.join("test.md");
         fs::write(&template_path, "cursor template").unwrap();
-        
+
         let original_dir = std::env::current_dir().unwrap();
         std::env::set_current_dir(temp_dir).unwrap();
-        
+
         let result = load_template(AgentType::Cursor, "test", None);
-        
+
         std::env::set_current_dir(original_dir).unwrap();
-        
+
         assert!(result.is_some());
-        
+
         let loaded = result.unwrap();
         assert_eq!(loaded.content, "cursor template");
         assert!(loaded.path.contains("commands"));
@@ -236,7 +230,7 @@ mod tests {
 description: Test template
 ---
 template content"#;
-        
+
         let result = parse_template(template).unwrap();
         assert!(result.metadata.is_some());
         assert_eq!(result.content, "template content");
@@ -245,7 +239,7 @@ template content"#;
     #[test]
     fn test_parse_template_without_metadata() {
         let template = "simple template content";
-        
+
         let result = parse_template(template).unwrap();
         assert!(result.metadata.is_none());
         assert_eq!(result.content, "simple template content");
@@ -254,7 +248,7 @@ template content"#;
     #[test]
     fn test_parse_template_missing_second_delimiter() {
         let template = "---\ndescription: Test\ntemplate content";
-        
+
         let result = parse_template(template).unwrap();
         assert!(result.metadata.is_none());
     }
@@ -267,7 +261,7 @@ description: A test template
 version: 1.0
 ---
 actual template content"#;
-        
+
         let result = parse_template(template).unwrap();
         assert!(result.metadata.is_some());
         assert_eq!(result.content, "actual template content");
@@ -280,7 +274,7 @@ key: value
 ---
 
 content with spaces"#;
-        
+
         let result = parse_template(template).unwrap();
         assert_eq!(result.content, "content with spaces");
     }
@@ -344,19 +338,19 @@ Check the following code for:
         let temp_dir = _temp_dir.path();
         let config_dir = temp_dir.join(".opencode").join("command");
         fs::create_dir_all(&config_dir).unwrap();
-        
+
         let template_path = config_dir.join("test.md");
         fs::write(&template_path, "opencode template").unwrap();
-        
+
         let original_dir = std::env::current_dir().unwrap();
         std::env::set_current_dir(temp_dir).unwrap();
-        
+
         let result = load_template(AgentType::Kiro, "test", Some(AgentType::OpenCode));
-        
+
         std::env::set_current_dir(original_dir).unwrap();
-        
+
         assert!(result.is_some());
-        
+
         let loaded = result.unwrap();
         assert_eq!(loaded.content, "opencode template");
         assert!(loaded.path.contains(".opencode"));
@@ -368,19 +362,19 @@ Check the following code for:
         let temp_dir = _temp_dir.path();
         let config_dir = temp_dir.join(".cursor").join("commands");
         fs::create_dir_all(&config_dir).unwrap();
-        
+
         let template_path = config_dir.join("test.md");
         fs::write(&template_path, "cursor template").unwrap();
-        
+
         let original_dir = std::env::current_dir().unwrap();
         std::env::set_current_dir(temp_dir).unwrap();
-        
+
         let result = load_template(AgentType::Iflow, "test", Some(AgentType::Cursor));
-        
+
         std::env::set_current_dir(original_dir).unwrap();
-        
+
         assert!(result.is_some());
-        
+
         let loaded = result.unwrap();
         assert_eq!(loaded.content, "cursor template");
         assert!(loaded.path.contains(".cursor"));
@@ -392,19 +386,19 @@ Check the following code for:
         let temp_dir = _temp_dir.path();
         let config_dir = temp_dir.join(".opencode").join("command");
         fs::create_dir_all(&config_dir).unwrap();
-        
+
         let template_path = config_dir.join("test.md");
         fs::write(&template_path, "opencode template").unwrap();
-        
+
         let original_dir = std::env::current_dir().unwrap();
         std::env::set_current_dir(temp_dir).unwrap();
-        
+
         let result = load_template(AgentType::Claude, "test", Some(AgentType::OpenCode));
-        
+
         std::env::set_current_dir(original_dir).unwrap();
-        
+
         assert!(result.is_some());
-        
+
         let loaded = result.unwrap();
         assert_eq!(loaded.content, "opencode template");
         assert!(loaded.path.contains("command"));
@@ -416,19 +410,19 @@ Check the following code for:
         let temp_dir = _temp_dir.path();
         let config_dir = temp_dir.join(".kiro").join("commands");
         fs::create_dir_all(&config_dir).unwrap();
-        
+
         let template_path = config_dir.join("test.md");
         fs::write(&template_path, "kiro template").unwrap();
-        
+
         let original_dir = std::env::current_dir().unwrap();
         std::env::set_current_dir(temp_dir).unwrap();
-        
+
         let result = load_template(AgentType::Claude, "test", Some(AgentType::Kiro));
-        
+
         std::env::set_current_dir(original_dir).unwrap();
-        
+
         assert!(result.is_some());
-        
+
         let loaded = result.unwrap();
         assert_eq!(loaded.content, "kiro template");
         assert!(loaded.path.contains("commands"));
@@ -440,19 +434,19 @@ Check the following code for:
         let temp_dir = _temp_dir.path();
         let config_dir = temp_dir.join(".cursor").join("commands").join("common");
         fs::create_dir_all(&config_dir).unwrap();
-        
+
         let template_path = config_dir.join("check.md");
         fs::write(&template_path, "cursor template").unwrap();
-        
+
         let original_dir = std::env::current_dir().unwrap();
         std::env::set_current_dir(temp_dir).unwrap();
-        
+
         let result = load_template(AgentType::Claude, "common/check", Some(AgentType::Cursor));
-        
+
         std::env::set_current_dir(original_dir).unwrap();
-        
+
         assert!(result.is_some());
-        
+
         let loaded = result.unwrap();
         assert_eq!(loaded.content, "cursor template");
         assert!(loaded.path.contains("common/check.md"));

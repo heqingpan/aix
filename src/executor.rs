@@ -1,6 +1,6 @@
 use crate::agent::AgentType;
-use std::process::Command;
 use anyhow::Result;
+use std::process::Command;
 
 pub struct ExecuteRequest {
     pub agent_type: AgentType,
@@ -16,14 +16,19 @@ pub fn print_command_info(final_args: &str, target_command: &str) {
 
 pub fn execute_command(request: &ExecuteRequest) -> Result<()> {
     let model_ref = request.model.as_deref();
-    let target_command = request.agent_type.build_command(model_ref, &request.final_args);
+    let command_prefix = request.agent_type.build_command_prefix(model_ref);
+    let target_command = request
+        .agent_type
+        .build_command(model_ref, &request.final_args);
 
     if request.dry_run {
         print_command_info(&request.final_args, &target_command);
         return Ok(());
     }
 
-    let args = parse_command_args(&target_command)?;
+    let mut args = parse_command_prefix_args(&command_prefix)?;
+    args.push(request.final_args.clone());
+
     let program = &args[0];
     let command_args = &args[1..];
 
@@ -35,31 +40,19 @@ pub fn execute_command(request: &ExecuteRequest) -> Result<()> {
     Ok(())
 }
 
-fn parse_command_args(command: &str) -> Result<Vec<String>> {
+fn parse_command_prefix_args(command: &str) -> Result<Vec<String>> {
     let mut args = Vec::new();
     let mut current = String::new();
-    let mut in_quotes = false;
-    let mut chars = command.chars().peekable();
+    let chars = command.chars();
 
-    while let Some(c) = chars.next() {
-        match c {
-            '"' if !in_quotes => {
-                in_quotes = true;
-            }
-            '"' if in_quotes => {
-                in_quotes = false;
+    for c in chars {
+        if c == ' ' {
+            if !current.is_empty() {
                 args.push(current.clone());
                 current.clear();
             }
-            ' ' if !in_quotes => {
-                if !current.is_empty() {
-                    args.push(current.clone());
-                    current.clear();
-                }
-            }
-            _ => {
-                current.push(c);
-            }
+        } else {
+            current.push(c);
         }
     }
 
@@ -75,15 +68,78 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_parse_command_args_simple() {
-        let result = parse_command_args("opencode run test").unwrap();
-        assert_eq!(result, vec!["opencode", "run", "test"]);
+    fn test_parse_command_prefix_args_simple() {
+        let result = parse_command_prefix_args("opencode run").unwrap();
+        assert_eq!(result, vec!["opencode", "run"]);
     }
 
     #[test]
-    fn test_parse_command_args_with_quotes() {
-        let result = parse_command_args("opencode run \"test content\"").unwrap();
-        assert_eq!(result, vec!["opencode", "run", "test content"]);
+    fn test_parse_command_prefix_args_with_model() {
+        let result = parse_command_prefix_args("opencode run --model gpt-4").unwrap();
+        assert_eq!(result, vec!["opencode", "run", "--model", "gpt-4"]);
+    }
+
+    #[test]
+    fn test_build_command_prefix_opencode_no_model() {
+        let cmd = AgentType::OpenCode.build_command_prefix(None);
+        assert_eq!(cmd, "opencode run");
+    }
+
+    #[test]
+    fn test_build_command_prefix_opencode_with_model() {
+        let cmd = AgentType::OpenCode.build_command_prefix(Some("gpt-4"));
+        assert_eq!(cmd, "opencode run --model gpt-4");
+    }
+
+    #[test]
+    fn test_build_command_prefix_cursor_no_model() {
+        let cmd = AgentType::Cursor.build_command_prefix(None);
+        assert_eq!(cmd, "cursor-agent -f -p");
+    }
+
+    #[test]
+    fn test_build_command_prefix_cursor_with_model() {
+        let cmd = AgentType::Cursor.build_command_prefix(Some("gpt-4"));
+        assert_eq!(cmd, "cursor-agent --model gpt-4 -f -p");
+    }
+
+    #[test]
+    fn test_build_command_prefix_claude_no_model() {
+        let cmd = AgentType::Claude.build_command_prefix(None);
+        assert_eq!(cmd, "claude --dangerously-skip-permissions -p");
+    }
+
+    #[test]
+    fn test_build_command_prefix_claude_with_model() {
+        let cmd = AgentType::Claude.build_command_prefix(Some("claude-3.5"));
+        assert_eq!(
+            cmd,
+            "claude --model claude-3.5 --dangerously-skip-permissions -p"
+        );
+    }
+
+    #[test]
+    fn test_build_command_prefix_kiro_no_model() {
+        let cmd = AgentType::Kiro.build_command_prefix(None);
+        assert_eq!(cmd, "kiro-cli chat -a --no-interactive");
+    }
+
+    #[test]
+    fn test_build_command_prefix_kiro_with_model() {
+        let cmd = AgentType::Kiro.build_command_prefix(Some("gpt-4"));
+        assert_eq!(cmd, "kiro-cli chat -a --no-interactive --model gpt-4");
+    }
+
+    #[test]
+    fn test_build_command_prefix_iflow_no_model() {
+        let cmd = AgentType::Iflow.build_command_prefix(None);
+        assert_eq!(cmd, "iflow -y -p");
+    }
+
+    #[test]
+    fn test_build_command_prefix_iflow_with_model() {
+        let cmd = AgentType::Iflow.build_command_prefix(Some("gpt-4"));
+        assert_eq!(cmd, "iflow -y -p --model gpt-4");
     }
 
     #[test]
@@ -241,18 +297,17 @@ mod tests {
     }
 
     #[test]
-    fn test_parse_command_args_empty() {
-        let result = parse_command_args("").unwrap();
+    fn test_parse_command_prefix_args_empty() {
+        let result = parse_command_prefix_args("").unwrap();
         assert_eq!(result, Vec::<String>::new());
     }
 
     #[test]
-    fn test_parse_command_args_multiple_words() {
-        let result = parse_command_args("opencode run --model gpt-4 \"test content\"").unwrap();
+    fn test_parse_command_prefix_args_multiple_words() {
+        let result = parse_command_prefix_args("opencode run --model gpt-4").unwrap();
         assert!(result.contains(&"opencode".to_string()));
         assert!(result.contains(&"run".to_string()));
         assert!(result.contains(&"--model".to_string()));
         assert!(result.contains(&"gpt-4".to_string()));
-        assert!(result.contains(&"test content".to_string()));
     }
 }
