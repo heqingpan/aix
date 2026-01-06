@@ -109,3 +109,24 @@ impl AgentCommand {
         }
     }
 }
+
+pub fn parse_command(source_args: &str) -> ParsedCommand {
+    if source_args.starts_with('/') {
+        let args_without_leading_slash = &source_args[1..];
+        if let Some(space_idx) = args_without_leading_slash.find(' ') {
+            let command_name = args_without_leading_slash[..space_idx].to_string();
+            let args = args_without_leading_slash[space_idx + 1..].trim().to_string();
+            ParsedCommand::Template {
+                command_name,
+                args,
+            }
+        } else {
+            ParsedCommand::Template {
+                command_name: args_without_leading_slash.to_string(),
+                args: String::new(),
+            }
+        }
+    } else {
+        ParsedCommand::Direct(source_args.to_string())
+    }
+}

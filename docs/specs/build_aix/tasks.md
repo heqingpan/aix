@@ -32,12 +32,12 @@
   - 在 src/main.rs 中声明 mod template
   - _需求: 2, 3, 4_
 
-- [ ] 6. 实现命令解析功能
-  - 在 src/cli.rs 中实现 parse_command() 函数
-  - 实现判断 source_args 是否以 "/" 开头的逻辑
-  - 实现提取 command_name 和 args 的逻辑（支持第一个空格分割）
-  - 实现 ParsedCommand 的构造
-  - _需求: 2_
+- [X] 6. 实现命令解析功能
+   - 在 src/cli.rs 中实现 parse_command() 函数
+   - 实现判断 source_args 是否以 "/" 开头的逻辑
+   - 实现提取 command_name 和 args 的逻辑（支持第一个空格分割）
+   - 实现 ParsedCommand 的构造
+   - _需求: 2_
 
 - [ ] 7. 实现命令模板加载功能
   - 在 src/template.rs 中实现 load_template() 函数
