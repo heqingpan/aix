@@ -82,13 +82,13 @@
   - 实现打印 "最终命令: {target_command}" 的逻辑
   - _需求: 6, 7_
 
-- [ ] 13. 实现命令模板路径打印功能
-  - 在 src/template.rs 中实现 print_template_info() 函数
-  - 实现打印 "使用命令: /command_name" 的逻辑
-  - 实现打印 "命令模板路径: {path}" 的逻辑
-  - 实现区分 opencode 和其他类型的路径显示逻辑
-  - 实现带路径分割符的命令名的路径显示逻辑（如 /common/check 显示为 common/check.md）
-  - _需求: 6_
+- [X] 13. 实现命令模板路径打印功能
+   - 在 src/template.rs 中实现 print_template_info() 函数
+   - 实现打印 "使用命令: /command_name" 的逻辑
+   - 实现打印 "命令模板路径: {path}" 的逻辑
+   - 实现区分 opencode 和其他类型的路径显示逻辑
+   - 实现带路径分割符的命令名的路径显示逻辑（如 /common/check 显示为 common/check.md）
+   - _需求: 6_
 
 - [ ] 14. 实现主流程协调
   - 在 src/main.rs 中实现主函数流程

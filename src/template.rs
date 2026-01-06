@@ -94,6 +94,11 @@ pub fn build_final_args(template_content: &str, args: &str) -> String {
     template_content.replace("$ARGUMENTS", args)
 }
 
+pub fn print_template_info(command_name: &str, template_path: &str) {
+    println!("使用命令: /{}", command_name);
+    println!("命令模板路径: {}", template_path);
+}
+
 fn try_load_file(path: &Path) -> Option<(String, String)> {
     let path_str = path.to_str()?;
     let expanded_path = if path_str.starts_with("~/") {
