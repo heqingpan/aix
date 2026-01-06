@@ -21,7 +21,7 @@ pub(crate) struct Cli {
 
 #[derive(Debug, Subcommand)]
 pub(crate) enum AgentCommand {
-    OpenCode {
+    Opencode {
         #[arg(short, long)]
         model: Option<String>,
 
@@ -71,7 +71,7 @@ pub(crate) enum AgentCommand {
 impl AgentCommand {
     pub fn agent_type(&self) -> AgentType {
         match self {
-            AgentCommand::OpenCode { .. } => AgentType::OpenCode,
+            AgentCommand::Opencode { .. } => AgentType::OpenCode,
             AgentCommand::Cursor { .. } => AgentType::Cursor,
             AgentCommand::Claude { .. } => AgentType::Claude,
             AgentCommand::Kiro { .. } => AgentType::Kiro,
@@ -81,7 +81,7 @@ impl AgentCommand {
 
     pub fn model(&self) -> Option<&String> {
         match self {
-            AgentCommand::OpenCode { model, .. } => model.as_ref(),
+            AgentCommand::Opencode { model, .. } => model.as_ref(),
             AgentCommand::Cursor { model, .. } => model.as_ref(),
             AgentCommand::Claude { model, .. } => model.as_ref(),
             AgentCommand::Kiro { model, .. } => model.as_ref(),
@@ -91,7 +91,7 @@ impl AgentCommand {
 
     pub fn cmd_source(&self) -> Option<&String> {
         match self {
-            AgentCommand::OpenCode { cmd_source, .. } => cmd_source.as_ref(),
+            AgentCommand::Opencode { cmd_source, .. } => cmd_source.as_ref(),
             AgentCommand::Cursor { cmd_source, .. } => cmd_source.as_ref(),
             AgentCommand::Claude { cmd_source, .. } => cmd_source.as_ref(),
             AgentCommand::Kiro { cmd_source, .. } => cmd_source.as_ref(),
@@ -101,7 +101,7 @@ impl AgentCommand {
 
     pub fn source_args(&self) -> &String {
         match self {
-            AgentCommand::OpenCode { source_args, .. } => source_args,
+            AgentCommand::Opencode { source_args, .. } => source_args,
             AgentCommand::Cursor { source_args, .. } => source_args,
             AgentCommand::Claude { source_args, .. } => source_args,
             AgentCommand::Kiro { source_args, .. } => source_args,

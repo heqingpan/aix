@@ -70,7 +70,7 @@ mod integration_tests {
     #[test]
     fn test_full_flow_direct_args_opencode() {
         let original_dir = std::env::current_dir().unwrap();
-        let cli = Cli::try_parse_from(["aix", "open-code", "直接参数内容"]).unwrap();
+        let cli = Cli::try_parse_from(["aix", "opencode", "直接参数内容"]).unwrap();
         assert_eq!(cli.dry_run, false);
         
         let agent_command = &cli.agent;
@@ -144,7 +144,7 @@ mod integration_tests {
 
     #[test]
     fn test_full_flow_all_agent_types() {
-        let cli_opencode = Cli::try_parse_from(["aix", "open-code", "test"]).unwrap();
+        let cli_opencode = Cli::try_parse_from(["aix", "opencode", "test"]).unwrap();
         assert_eq!(cli_opencode.agent.agent_type(), AgentType::OpenCode);
         
         let cli_cursor = Cli::try_parse_from(["aix", "cursor", "test"]).unwrap();
