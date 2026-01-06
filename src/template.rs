@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use crate::agent::AgentType;
 
 #[derive(Debug, Clone)]
@@ -40,8 +40,7 @@ pub fn load_template(
 }
 
 fn build_local_path(agent_type: &AgentType, command_name: &str) -> PathBuf {
-    let command_path = command_name.replace('/', "/");
-    let filename = format!("{}.md", command_path);
+    let filename = format!("{}.md", command_name);
     
     PathBuf::from(agent_type.local_config_dir())
         .join(agent_type.command_dir())
@@ -49,8 +48,7 @@ fn build_local_path(agent_type: &AgentType, command_name: &str) -> PathBuf {
 }
 
 fn build_home_path(agent_type: &AgentType, command_name: &str) -> PathBuf {
-    let command_path = command_name.replace('/', "/");
-    let filename = format!("{}.md", command_path);
+    let filename = format!("{}.md", command_name);
     
     let base = if agent_type == &AgentType::OpenCode {
         "~/.config/opencode"
@@ -63,7 +61,36 @@ fn build_home_path(agent_type: &AgentType, command_name: &str) -> PathBuf {
         .join(filename)
 }
 
-fn try_load_file(path: &PathBuf) -> Option<(String, String)> {
+pub fn parse_template(template_content: &str) -> anyhow::Result<ParsedTemplate> {
+    if !template_content.starts_with("---") {
+        return Ok(ParsedTemplate {
+            metadata: None,
+            content: template_content.trim().to_string(),
+        });
+    }
+    
+    let after_first_delimiter = &template_content[3..];
+    
+    match after_first_delimiter.find("---") {
+        Some(end_index) => {
+            let metadata_str = &after_first_delimiter[..end_index];
+            let content_str = &after_first_delimiter[end_index + 3..];
+            
+            let metadata = serde_yaml::from_str(metadata_str).ok();
+            
+            Ok(ParsedTemplate {
+                metadata,
+                content: content_str.trim().to_string(),
+            })
+        }
+        None => Ok(ParsedTemplate {
+            metadata: None,
+            content: template_content.trim().to_string(),
+        }),
+    }
+}
+
+fn try_load_file(path: &Path) -> Option<(String, String)> {
     let path_str = path.to_str()?;
     let expanded_path = if path_str.starts_with("~/") {
         if let Some(home) = dirs::home_dir() {

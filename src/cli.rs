@@ -111,8 +111,7 @@ impl AgentCommand {
 }
 
 pub fn parse_command(source_args: &str) -> ParsedCommand {
-    if source_args.starts_with('/') {
-        let args_without_leading_slash = &source_args[1..];
+    if let Some(args_without_leading_slash) = source_args.strip_prefix('/') {
         if let Some(space_idx) = args_without_leading_slash.find(' ') {
             let command_name = args_without_leading_slash[..space_idx].to_string();
             let args = args_without_leading_slash[space_idx + 1..].trim().to_string();
