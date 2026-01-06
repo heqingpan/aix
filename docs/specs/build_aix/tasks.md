@@ -39,14 +39,14 @@
    - 实现 ParsedCommand 的构造
    - _需求: 2_
 
-- [ ] 7. 实现命令模板加载功能
-  - 在 src/template.rs 中实现 load_template() 函数
-  - 实现确定 agent 类型的逻辑（优先使用 cmd_source）
-  - 实现构建文件路径的逻辑（支持带路径分割符的命令名）
-  - 实现从当前目录加载模板的逻辑（区分 opencode 的 command 目录和其他的 commands 目录）
-  - 实现从用户根目录加载模板的逻辑（opencode 使用 ~/.config/opencode/command/，其他使用 ~/.xxx/commands/）
-  - 实现加载顺序逻辑（先当前目录，再用户根目录）
-  - _需求: 2, 5_
+- [X] 7. 实现命令模板加载功能
+   - 在 src/template.rs 中实现 load_template() 函数
+   - 实现确定 agent 类型的逻辑（优先使用 cmd_source）
+   - 实现构建文件路径的逻辑（支持带路径分割符的命令名）
+   - 实现从当前目录加载模板的逻辑（区分 opencode 的 command 目录和其他的 commands 目录）
+   - 实现从用户根目录加载模板的逻辑（opencode 使用 ~/.config/opencode/command/，其他使用 ~/.xxx/commands/）
+   - 实现加载顺序逻辑（先当前目录，再用户根目录）
+   - _需求: 2, 5_
 
 - [ ] 8. 实现模板解析功能
   - 在 src/template.rs 中实现 parse_template() 函数
