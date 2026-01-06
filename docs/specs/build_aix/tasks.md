@@ -5,7 +5,7 @@
   - 在 Cargo.toml 的 [dev-dependencies] 中添加 tempfile 依赖
   - _需求: 1, 2, 3, 4, 5, 6, 7, 8_
 
-- [ ] 2. 创建 Agent 模块基础结构
+- [X] 2. 创建 Agent 模块基础结构
   - 在 src/agent.rs 中定义 AgentType 枚举（OpenCode、Cursor、Claude、Kiro、Iflow）
   - 在 src/agent.rs 中实现 AgentType::command_dir() 方法（opencode 返回 "command"，其他返回 "commands"）
   - 在 src/agent.rs 中实现 AgentType::local_config_dir() 方法（返回当前目录配置目录）
