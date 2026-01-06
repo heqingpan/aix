@@ -35,7 +35,7 @@ pub fn execute_command(request: &ExecuteRequest) -> Result<()> {
     Command::new(program)
         .args(command_args)
         .spawn()?
-        .wait_with_output()?;
+        .wait()?;
 
     Ok(())
 }
