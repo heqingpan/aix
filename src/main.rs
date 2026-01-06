@@ -13,7 +13,7 @@ fn main() -> Result<()> {
     let model = agent_command.model().cloned();
     let cmd_source_str = agent_command.cmd_source();
     let source_args = agent_command.source_args();
-    let dry_run = cli.dry_run;
+    let dry_run = agent_command.dry_run();
 
     let parsed_command = cli::parse_command(source_args);
 
@@ -71,9 +71,9 @@ mod integration_tests {
     fn test_full_flow_direct_args_opencode() {
         let original_dir = std::env::current_dir().unwrap();
         let cli = Cli::try_parse_from(["aix", "opencode", "直接参数内容"]).unwrap();
-        assert_eq!(cli.dry_run, false);
         
         let agent_command = &cli.agent;
+        assert_eq!(agent_command.dry_run(), false);
         let agent_type = agent_command.agent_type();
         assert_eq!(agent_type, AgentType::OpenCode);
         
@@ -120,11 +120,10 @@ mod integration_tests {
 
     #[test]
     fn test_full_flow_dry_run() {
-        let cli = Cli::try_parse_from(["aix", "--dry-run", "claude", "测试内容"]).unwrap();
-        
-        assert_eq!(cli.dry_run, true);
+        let cli = Cli::try_parse_from(["aix", "claude", "--dry-run", "测试内容"]).unwrap();
         
         let agent_command = &cli.agent;
+        assert_eq!(agent_command.dry_run(), true);
         let agent_type = agent_command.agent_type();
         
         assert_eq!(agent_type, AgentType::Claude);

@@ -14,9 +14,6 @@ pub(crate) enum ParsedCommand {
 pub(crate) struct Cli {
     #[command(subcommand)]
     pub(crate) agent: AgentCommand,
-
-    #[arg(short, long)]
-    pub(crate) dry_run: bool,
 }
 
 #[derive(Debug, Subcommand)]
@@ -28,6 +25,9 @@ pub(crate) enum AgentCommand {
         #[arg(short, long, value_name = "SOURCE")]
         cmd_source: Option<String>,
 
+        #[arg(short, long)]
+        dry_run: bool,
+
         source_args: String,
     },
     Cursor {
@@ -36,6 +36,9 @@ pub(crate) enum AgentCommand {
 
         #[arg(short, long, value_name = "SOURCE")]
         cmd_source: Option<String>,
+
+        #[arg(short, long)]
+        dry_run: bool,
 
         source_args: String,
     },
@@ -46,6 +49,9 @@ pub(crate) enum AgentCommand {
         #[arg(short, long, value_name = "SOURCE")]
         cmd_source: Option<String>,
 
+        #[arg(short, long)]
+        dry_run: bool,
+
         source_args: String,
     },
     Kiro {
@@ -55,6 +61,9 @@ pub(crate) enum AgentCommand {
         #[arg(short, long, value_name = "SOURCE")]
         cmd_source: Option<String>,
 
+        #[arg(short, long)]
+        dry_run: bool,
+
         source_args: String,
     },
     Iflow {
@@ -63,6 +72,9 @@ pub(crate) enum AgentCommand {
 
         #[arg(short, long, value_name = "SOURCE")]
         cmd_source: Option<String>,
+
+        #[arg(short, long)]
+        dry_run: bool,
 
         source_args: String,
     },
@@ -106,6 +118,16 @@ impl AgentCommand {
             AgentCommand::Claude { source_args, .. } => source_args,
             AgentCommand::Kiro { source_args, .. } => source_args,
             AgentCommand::Iflow { source_args, .. } => source_args,
+        }
+    }
+
+    pub fn dry_run(&self) -> bool {
+        match self {
+            AgentCommand::Opencode { dry_run, .. } => *dry_run,
+            AgentCommand::Cursor { dry_run, .. } => *dry_run,
+            AgentCommand::Claude { dry_run, .. } => *dry_run,
+            AgentCommand::Kiro { dry_run, .. } => *dry_run,
+            AgentCommand::Iflow { dry_run, .. } => *dry_run,
         }
     }
 }
