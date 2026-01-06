@@ -2,7 +2,7 @@ use clap::{Parser, Subcommand};
 use crate::agent::AgentType;
 
 #[derive(Debug, Clone)]
-pub enum ParsedCommand {
+pub(crate) enum ParsedCommand {
     Template {
         command_name: String,
         args: String,
@@ -11,16 +11,16 @@ pub enum ParsedCommand {
 }
 
 #[derive(Debug, Parser)]
-pub struct Cli {
+pub(crate) struct Cli {
     #[command(subcommand)]
-    pub agent: AgentCommand,
+    pub(crate) agent: AgentCommand,
 
     #[arg(short, long)]
-    pub dry_run: bool,
+    pub(crate) dry_run: bool,
 }
 
 #[derive(Debug, Subcommand)]
-pub enum AgentCommand {
+pub(crate) enum AgentCommand {
     OpenCode {
         #[arg(short, long)]
         model: Option<String>,
