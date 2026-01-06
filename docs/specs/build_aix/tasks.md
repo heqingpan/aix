@@ -19,12 +19,12 @@
    - 支持可选的 model 参数
    - _需求: 1, 8_
 
-- [ ] 4. 创建 CLI 模块
-  - 在 src/cli.rs 中定义 ParsedCommand 枚举（Template 和 Direct 变体）
-  - 在 src/cli.rs 中定义 Cli 结构体（使用 clap derive）
-  - 在 src/cli.rs 中定义 AgentCommand 枚举（包含 5 个子命令，每个子命令包含 model、cmd_source、source_args）
-  - 在 src/main.rs 中声明 mod cli
-  - _需求: 1, 2, 5, 7, 8_
+- [X] 4. 创建 CLI 模块
+   - 在 src/cli.rs 中定义 ParsedCommand 枚举（Template 和 Direct 变体）
+   - 在 src/cli.rs 中定义 Cli 结构体（使用 clap derive）
+   - 在 src/cli.rs 中定义 AgentCommand 枚举（包含 5 个子命令，每个子命令包含 model、cmd_source、source_args）
+   - 在 src/main.rs 中声明 mod cli
+   - _需求: 1, 2, 5, 7, 8_
 
 - [ ] 5. 创建模板模块基础结构
   - 在 src/template.rs 中定义 TemplateLoadResult 结构体

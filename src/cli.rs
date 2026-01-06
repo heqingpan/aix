@@ -1,0 +1,111 @@
+use clap::{Parser, Subcommand};
+use crate::agent::AgentType;
+
+#[derive(Debug, Clone)]
+pub enum ParsedCommand {
+    Template {
+        command_name: String,
+        args: String,
+    },
+    Direct(String),
+}
+
+#[derive(Debug, Parser)]
+pub struct Cli {
+    #[command(subcommand)]
+    pub agent: AgentCommand,
+
+    #[arg(short, long)]
+    pub dry_run: bool,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum AgentCommand {
+    OpenCode {
+        #[arg(short, long)]
+        model: Option<String>,
+
+        #[arg(short, long, value_name = "SOURCE")]
+        cmd_source: Option<String>,
+
+        source_args: String,
+    },
+    Cursor {
+        #[arg(short, long)]
+        model: Option<String>,
+
+        #[arg(short, long, value_name = "SOURCE")]
+        cmd_source: Option<String>,
+
+        source_args: String,
+    },
+    Claude {
+        #[arg(short, long)]
+        model: Option<String>,
+
+        #[arg(short, long, value_name = "SOURCE")]
+        cmd_source: Option<String>,
+
+        source_args: String,
+    },
+    Kiro {
+        #[arg(short, long)]
+        model: Option<String>,
+
+        #[arg(short, long, value_name = "SOURCE")]
+        cmd_source: Option<String>,
+
+        source_args: String,
+    },
+    Iflow {
+        #[arg(short, long)]
+        model: Option<String>,
+
+        #[arg(short, long, value_name = "SOURCE")]
+        cmd_source: Option<String>,
+
+        source_args: String,
+    },
+}
+
+impl AgentCommand {
+    pub fn agent_type(&self) -> AgentType {
+        match self {
+            AgentCommand::OpenCode { .. } => AgentType::OpenCode,
+            AgentCommand::Cursor { .. } => AgentType::Cursor,
+            AgentCommand::Claude { .. } => AgentType::Claude,
+            AgentCommand::Kiro { .. } => AgentType::Kiro,
+            AgentCommand::Iflow { .. } => AgentType::Iflow,
+        }
+    }
+
+    pub fn model(&self) -> Option<&String> {
+        match self {
+            AgentCommand::OpenCode { model, .. } => model.as_ref(),
+            AgentCommand::Cursor { model, .. } => model.as_ref(),
+            AgentCommand::Claude { model, .. } => model.as_ref(),
+            AgentCommand::Kiro { model, .. } => model.as_ref(),
+            AgentCommand::Iflow { model, .. } => model.as_ref(),
+        }
+    }
+
+    pub fn cmd_source(&self) -> Option<&String> {
+        match self {
+            AgentCommand::OpenCode { cmd_source, .. } => cmd_source.as_ref(),
+            AgentCommand::Cursor { cmd_source, .. } => cmd_source.as_ref(),
+            AgentCommand::Claude { cmd_source, .. } => cmd_source.as_ref(),
+            AgentCommand::Kiro { cmd_source, .. } => cmd_source.as_ref(),
+            AgentCommand::Iflow { cmd_source, .. } => cmd_source.as_ref(),
+        }
+    }
+
+    pub fn source_args(&self) -> &String {
+        match self {
+            AgentCommand::OpenCode { source_args, .. } => source_args,
+            AgentCommand::Cursor { source_args, .. } => source_args,
+            AgentCommand::Claude { source_args, .. } => source_args,
+            AgentCommand::Kiro { source_args, .. } => source_args,
+            AgentCommand::Iflow { source_args, .. } => source_args,
+        }
+    }
+}
