@@ -1,6 +1,6 @@
 # 任务列表
 
-- [ ] 1. 配置项目依赖
+- [X] 1. 配置项目依赖
   - 在 Cargo.toml 中添加 clap、serde_yaml、anyhow、dirs 依赖
   - 在 Cargo.toml 的 [dev-dependencies] 中添加 tempfile 依赖
   - _需求: 1, 2, 3, 4, 5, 6, 7, 8_
