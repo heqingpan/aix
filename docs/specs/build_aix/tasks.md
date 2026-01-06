@@ -76,7 +76,7 @@
    - 实现使用 std::process::Command 执行命令的逻辑
    - _需求: 1, 8_
 
-- [ ] 12. 实现命令信息打印功能
+- [X] 12. 实现命令信息打印功能
   - 在 src/executor.rs 中实现 print_command_info() 函数
   - 实现打印 "最终参数: {final_args}" 的逻辑
   - 实现打印 "最终命令: {target_command}" 的逻辑

@@ -9,13 +9,17 @@ pub struct ExecuteRequest {
     pub dry_run: bool,
 }
 
+pub fn print_command_info(final_args: &str, target_command: &str) {
+    println!("最终参数: {}", final_args);
+    println!("最终命令: {}", target_command);
+}
+
 pub fn execute_command(request: &ExecuteRequest) -> Result<()> {
     let model_ref = request.model.as_deref();
     let target_command = request.agent_type.build_command(model_ref, &request.final_args);
 
     if request.dry_run {
-        println!("最终参数: {}", request.final_args);
-        println!("最终命令: {}", target_command);
+        print_command_info(&request.final_args, &target_command);
         return Ok(());
     }
 
